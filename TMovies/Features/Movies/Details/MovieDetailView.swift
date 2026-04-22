@@ -43,6 +43,7 @@ struct MovieDetailView: View {
                             movie: viewModel.movie,
                             width: screenWidth
                         )
+                        .accessibilityHidden(true)
 
                         VStack(alignment: .leading, spacing: 18) {
                             HStack(spacing: 8) {
@@ -59,12 +60,15 @@ struct MovieDetailView: View {
                                     .font(.subheadline)
                                     .foregroundColor(.white.opacity(0.82))
                             }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityLabel("TMDB rating \(viewModel.movie.ratingText), released \(viewModel.movie.releaseYear)")
 
                             Text(viewModel.movie.title)
                                 .font(.system(size: titleSize, weight: .bold))
                                 .foregroundColor(.white)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityAddTraits(.isHeader)
 
                             if !viewModel.movie.genreNames.isEmpty {
                                 ScrollView(.horizontal, showsIndicators: false) {
@@ -92,16 +96,19 @@ struct MovieDetailView: View {
                                     .foregroundColor(.white.opacity(0.9))
                                     .fixedSize(horizontal: false, vertical: true)
                             }
+                            .accessibilityElement(children: .combine)
 
                             // MARK: - Similar Movies
                             VStack(alignment: .leading, spacing: 12) {
                                 Text("Similar Movies")
                                     .font(.headline)
                                     .foregroundColor(.white)
+                                    .accessibilityAddTraits(.isHeader)
 
                                 if viewModel.isLoadingSimilar {
                                     ProgressView()
                                         .tint(.white)
+                                        .accessibilityLabel("Loading similar movies")
                                 } else if let errorMessage = viewModel.similarErrorMessage {
                                     Text(errorMessage)
                                         .font(.subheadline)
@@ -120,6 +127,8 @@ struct MovieDetailView: View {
                                                     SimilarMovieCardView(movie: movie)
                                                 }
                                                 .buttonStyle(.plain)
+                                                .accessibilityLabel("\(movie.title), \(movie.releaseYear), rated \(movie.ratingText)")
+                                                .accessibilityHint("Double tap to view details")
                                             }
                                         }
                                         .padding(.vertical, 4)
@@ -158,6 +167,7 @@ struct MovieDetailView: View {
                     .background(Color.black.opacity(0.45))
                     .clipShape(Circle())
             }
+            .accessibilityLabel("Go back")
 
             Spacer()
 
@@ -172,6 +182,7 @@ struct MovieDetailView: View {
                         .background(Color.black.opacity(0.45))
                         .clipShape(Circle())
                 }
+                .accessibilityLabel("Go to home")
             }
         }
         .padding(.horizontal, 16)

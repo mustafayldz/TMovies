@@ -62,7 +62,12 @@ final class MovieTableViewCell: UITableViewCell {
 
     func configure(with movie: Movie) {
         titleLabel.text = movie.title
-        accessibilityLabel = movie.title
+
+        isAccessibilityElement = true
+        accessibilityLabel = "\(movie.title), \(movie.releaseYear), rated \(movie.ratingText)"
+        accessibilityHint = "Double tap to view details"
+        posterImageView.isAccessibilityElement = false
+        titleLabel.isAccessibilityElement = false
 
         posterImageView.image = UIImage(named: "logo") ?? UIImage(systemName: "photo")
         posterImageView.contentMode = .scaleAspectFill

@@ -39,6 +39,7 @@ struct SimilarMovieCardView: View {
             .frame(width: 140, height: 210)
             .clipped()
             .clipShape(RoundedRectangle(cornerRadius: 14))
+            .accessibilityHidden(true)
 
             Text(movie.title)
                 .font(.subheadline)
