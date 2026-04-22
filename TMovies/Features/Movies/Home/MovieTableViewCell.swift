@@ -62,13 +62,29 @@ final class MovieTableViewCell: UITableViewCell {
 
     func configure(with movie: Movie) {
         titleLabel.text = movie.title
-        posterImageView.image = UIImage(systemName: "photo")
         accessibilityLabel = movie.title
+
+        posterImageView.image = UIImage(named: "logo") ?? UIImage(systemName: "photo")
+        posterImageView.contentMode = .scaleAspectFill
+        posterImageView.clipsToBounds = true
 
         Task { [weak self] in
             guard let self else { return }
-            let image = await ImageLoader.shared.loadImage(from: movie.posterPath)
-            self.posterImageView.image = image ?? UIImage(systemName: "photo")
+
+            if let posterPath = movie.posterPath, !posterPath.isEmpty {
+                let image = await ImageLoader.shared.loadImage(from: posterPath)
+
+                if let image {
+                    self.posterImageView.image = image
+                    self.posterImageView.contentMode = .scaleAspectFill
+                } else {
+                    self.posterImageView.image = UIImage(named: "logo") ?? UIImage(systemName: "photo")
+                    self.posterImageView.contentMode = .scaleAspectFill
+                }
+            } else {
+                self.posterImageView.image = UIImage(named: "logo") ?? UIImage(systemName: "photo")
+                self.posterImageView.contentMode = .scaleAspectFill
+            }
         }
     }
 }

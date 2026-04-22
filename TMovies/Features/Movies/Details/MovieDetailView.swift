@@ -183,6 +183,7 @@ struct MovieDetailView: View {
 private struct StretchyHeroImageView: View {
     let movie: Movie
     let width: CGFloat
+    @State private var didTimeout = false
 
     var body: some View {
         GeometryReader { geo in
@@ -192,32 +193,69 @@ private struct StretchyHeroImageView: View {
             let scale = 1 + min(pullDown / 600, 0.22)
 
             ZStack {
-                AsyncImage(url: movie.backdropURL ?? movie.posterURL) { phase in
-                    switch phase {
-                    case .empty:
-                        ZStack {
-                            Color.gray.opacity(0.22)
-                            ProgressView()
+                if let imageURL = movie.backdropURL ?? movie.posterURL {
+                    AsyncImage(url: imageURL) { phase in
+                        switch phase {
+                        case .empty:
+                            ZStack {
+                                Color.black
+
+                                Image("logo")
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: width, height: baseHeight)
+                                    .clipped()
+                                    .opacity(0.35)
+
+                                if !didTimeout {
+                                    ProgressView()
+                                        .tint(.white)
+                                }
+                            }
+                            .onAppear {
+                                didTimeout = false
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                    didTimeout = true
+                                }
+                            }
+
+                        case .success(let image):
+                            image
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: width, height: baseHeight)
+                                .background(Color.black)
+                                .scaleEffect(scale, anchor: .center)
+
+                        case .failure:
+                            ZStack {
+                                Color.black
+                                Image("logo")
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: width, height: baseHeight)
+                                    .clipped()
+                            }
+
+                        @unknown default:
+                            ZStack {
+                                Color.black
+                                Image("logo")
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: width, height: baseHeight)
+                                    .clipped()
+                            }
                         }
-
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: width, height: baseHeight)
-                            .background(Color.black)
-                            .scaleEffect(scale, anchor: .center)
-
-                    case .failure:
-                        ZStack {
-                            Color.gray.opacity(0.18)
-                            Image(systemName: "photo")
-                                .font(.system(size: 28))
-                                .foregroundColor(.white.opacity(0.75))
-                        }
-
-                    @unknown default:
+                    }
+                } else {
+                    ZStack {
                         Color.black
+                        Image("logo")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: width, height: baseHeight)
+                            .clipped()
                     }
                 }
 

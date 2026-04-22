@@ -77,8 +77,7 @@ final class MovieListViewModel {
         }
     }
 
-    func loadNextPageIfNeeded(currentIndex: Int) {
-        guard currentIndex >= allMovies.count - 3 else { return }
+    func loadNextPageIfNeeded() {
         guard !isFetching else { return }
         guard currentPage < totalPages else { return }
 
@@ -90,7 +89,7 @@ final class MovieListViewModel {
                 let nextPage = currentPage + 1
                 let response = try await service.fetchBenedictMovies(page: nextPage)
 
-                self.allMovies.append(contentsOf: response.results)
+                self.appendUniqueMovies(response.results)
                 self.currentPage = response.page
                 self.totalPages = response.totalPages
                 self.isFetching = false
@@ -113,10 +112,6 @@ final class MovieListViewModel {
         applyFiltersAndSorting()
     }
 
-    func updateGenre(_ genreID: Int?) {
-        filters.genreID = genreID
-        applyFiltersAndSorting()
-    }
 
     func clearAllFilters() {
         filters = Filters()
@@ -164,5 +159,11 @@ final class MovieListViewModel {
         selectedSort = .titleAZ
         filters = Filters()
         fetchMovies()
+    }
+    
+    private func appendUniqueMovies(_ newMovies: [Movie]) {
+        let existingIDs = Set(allMovies.map(\.id))
+        let uniqueNewMovies = newMovies.filter { !existingIDs.contains($0.id) }
+        allMovies.append(contentsOf: uniqueNewMovies)
     }
 }

@@ -11,7 +11,6 @@ final class MovieListViewController: UIViewController {
 
     private let messageLabel = UILabel()
     private let retryButton = UIButton(type: .system)
-    
     private let refreshControl = UIRefreshControl()
 
     private let tableView = UITableView()
@@ -89,10 +88,6 @@ final class MovieListViewController: UIViewController {
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
     }
-    
-    @objc private func didPullToRefresh() {
-        viewModel.refreshFromScratch()
-    }
 
     private func setupLoadingIndicator() {
         activityIndicator.isHidden = true
@@ -136,6 +131,10 @@ final class MovieListViewController: UIViewController {
         ])
     }
 
+    @objc private func didPullToRefresh() {
+        viewModel.refreshFromScratch()
+    }
+
     @objc private func didTapRetry() {
         viewModel.fetchMovies()
     }
@@ -173,18 +172,6 @@ final class MovieListViewController: UIViewController {
 
         alert.addAction(UIAlertAction(title: "Rating 7+", style: .default) { [weak self] _ in
             self?.viewModel.updateMinimumRating(7.0)
-        })
-
-        alert.addAction(UIAlertAction(title: "Action Only", style: .default) { [weak self] _ in
-            self?.viewModel.updateGenre(28)
-        })
-
-        alert.addAction(UIAlertAction(title: "Drama Only", style: .default) { [weak self] _ in
-            self?.viewModel.updateGenre(18)
-        })
-
-        alert.addAction(UIAlertAction(title: "Clear Genre Filter", style: .default) { [weak self] _ in
-            self?.viewModel.updateGenre(nil)
         })
 
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
@@ -240,7 +227,6 @@ final class MovieListViewController: UIViewController {
             tableView.isHidden = false
             messageLabel.isHidden = true
             retryButton.isHidden = true
-            tableView.reloadData()
 
         case .empty:
             activityIndicator.stopAnimating()
@@ -261,7 +247,7 @@ final class MovieListViewController: UIViewController {
             messageLabel.text = message
         }
     }
-    
+
     private func matchesLoadingState(_ state: MovieListViewModel.State) -> Bool {
         switch state {
         case .loading, .loadingMore:
@@ -289,13 +275,26 @@ extension MovieListViewController: UITableViewDataSource, UITableViewDelegate {
         let movie = movies[indexPath.row]
         cell.configure(with: movie)
 
-        viewModel.loadNextPageIfNeeded(currentIndex: indexPath.row)
-
         return cell
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let movie = movies[indexPath.row]
         onMovieSelected?(movie)
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let contentHeight = scrollView.contentSize.height
+        let visibleHeight = scrollView.frame.size.height
+        let offsetY = scrollView.contentOffset.y
+
+        guard contentHeight > 0 else { return }
+
+        let threshold = contentHeight * 0.7
+        let currentPosition = offsetY + visibleHeight
+
+        if currentPosition >= threshold {
+            viewModel.loadNextPageIfNeeded()
+        }
     }
 }

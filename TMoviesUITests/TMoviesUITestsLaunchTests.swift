@@ -2,7 +2,7 @@
 //  TMoviesUITestsLaunchTests.swift
 //  TMoviesUITests
 //
-//  Created by Mustafa yıldiz on 2026-04-20.
+//  Created by Mustafa yıldız on 2026-04-20.
 //
 
 import XCTest
