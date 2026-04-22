@@ -26,7 +26,6 @@ final class MovieListViewModel {
 
     struct Filters {
         var minimumRating: Double?
-        var genreID: Int?
     }
 
     private let service: MovieServiceProtocol
@@ -51,8 +50,9 @@ final class MovieListViewModel {
         self.service = service
     }
 
-    func fetchMovies() {
-        guard !isFetching else { return }
+    @discardableResult
+    func fetchMovies() -> Task<Void, Never> {
+        guard !isFetching else { return Task {} }
 
         isFetching = true
         currentPage = 1
@@ -60,9 +60,9 @@ final class MovieListViewModel {
         allMovies = []
         state = .loading
 
-        Task {
+        return Task {
             do {
-                let response = try await service.fetchBenedictMovies(page: 1)
+                let response = try await self.service.fetchBenedictMovies(page: 1)
 
                 self.allMovies = response.results
                 self.currentPage = response.page
@@ -112,7 +112,6 @@ final class MovieListViewModel {
         applyFiltersAndSorting()
     }
 
-
     func clearAllFilters() {
         filters = Filters()
         applyFiltersAndSorting()
@@ -123,10 +122,6 @@ final class MovieListViewModel {
 
         if let minimumRating = filters.minimumRating {
             filtered = filtered.filter { $0.voteAverage >= minimumRating }
-        }
-
-        if let genreID = filters.genreID {
-            filtered = filtered.filter { $0.genreIDs.contains(genreID) }
         }
 
         switch selectedSort {

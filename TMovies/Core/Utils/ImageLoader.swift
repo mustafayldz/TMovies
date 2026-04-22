@@ -33,7 +33,6 @@ final class ImageLoader {
             cache.setObject(image, forKey: urlString as NSString)
             return image
         } catch {
-            print("Image load failed:", error.localizedDescription)
             return nil
         }
     }

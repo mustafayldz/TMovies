@@ -69,7 +69,7 @@ TMovies/
 ### Design Decisions
 
 - Coordinator is used to handle navigation in one place instead of inside view controllers
-- MVVM is used to keep UI and logic separate
+- MVVM is used to separate business logic from UI, making the code easier to test, maintain, and scale as the app grows
 - Protocols are used for services so they can be mocked in tests
 - The list view model uses a state enum to represent loading, success, empty, and error states
 
